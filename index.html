@@ -172,6 +172,8 @@
   .listing-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
   .actions-cell{display:flex;gap:6px;flex-wrap:nowrap;}
   .orderno-cell{display:flex;gap:4px;align-items:center;}
+  /* 訂單編號：等寬字、寬到放得下賣貨便的 15 碼（CM＋13 位數），末幾碼上下對齊好對照 */
+  input.cell-input-orderno{min-width:160px;font-family:'JetBrains Mono',monospace;}
   .quick-range{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
   .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .toolbar .search-input{max-width:220px;}
@@ -4655,6 +4657,7 @@ function renderOrders(){
     const tdOrderNo = document.createElement('td');
     const orderNoWrap = document.createElement('div'); orderNoWrap.className = 'orderno-cell';
     const orderNoInput = makeTextInput(order.orderNo, v=>{ order.orderNo=v; persist(); });
+    orderNoInput.classList.add('cell-input-orderno');
     const suggestBtn = document.createElement('button'); suggestBtn.className = 'small-icon'; suggestBtn.title = '自動產生建議編號'; suggestBtn.textContent = '#';
     suggestBtn.addEventListener('click', ()=>{
       const suggestion = (order.date || todayStr()).replace(/-/g,'') + '-' + String(orders.indexOf(order)+1).padStart(2,'0');
