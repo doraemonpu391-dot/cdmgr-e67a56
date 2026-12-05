@@ -360,6 +360,22 @@
         <button class="ghost" type="button" id="ghCancelBtn">取消</button>
       </div>
     </div>
+    <div id="dcRow" style="display:none;margin-top:12px;">
+      <label class="field" style="display:block;font-size:12px;color:var(--gold);margin-bottom:4px;">Discogs 金鑰（用編號查專輯版本：年份、發行國、IFPI）。取得方式：登入 Discogs → 右上頭像 → Settings → Developers → Generate new token。只存在這台裝置，不會同步、也不會發布。</label>
+      <div id="dcSetRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+        <code id="dcMasked" style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;word-break:break-all;"></code>
+        <button class="ghost" type="button" id="dcChangeBtn">更換</button>
+        <button class="ghost" type="button" id="dcClearBtn">清除</button>
+      </div>
+      <div id="dcEditRow" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+        <!-- 同 GitHub 金鑰：不用 type="password"，避免手機瀏覽器當成登入密碼欄 -->
+        <input type="text" id="dcTokenInput" placeholder="貼上 Discogs 金鑰" name="arp-discogs-key"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+               style="flex:1;min-width:200px;background:#14151c;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
+        <button class="secondary" type="button" id="dcSaveBtn">儲存</button>
+        <button class="ghost" type="button" id="dcCancelBtn">取消</button>
+      </div>
+    </div>
     <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
       <button class="secondary" id="backupBtn">備份資料</button>
       <button class="ghost" id="restoreBtn">還原備份（覆蓋）</button>
@@ -3853,7 +3869,7 @@ function countryMatches(c, wantRaw){
 async function lookupCatNo(catNo, fetchImpl, artist, album, filters){
   const want = normCat(catNo);
   if(!want) return null;
-  const f = fetchImpl || ((u)=> fetch(u));
+  const f = fetchImpl || ((u, o)=> fetch(u, o));     // 一定要把 o 傳下去：金鑰在 o.headers 裡
   const codes = ifpiCodes(filters && filters.ifpi), ctry = (filters && filters.country) || '';
   const decide = (rows, src)=>{
     if(!rows.length) return null;
@@ -3863,8 +3879,12 @@ async function lookupCatNo(catNo, fetchImpl, artist, album, filters){
     if(eds.length === 1) return { status: 'ok', year: eds[0].year, country: eds[0].country, src };
     return { status: 'ambiguous', options: eds, src };
   };
-  try{
-    const r = await f('https://api.discogs.com/database/search?type=release&per_page=100&catno=' + encodeURIComponent(catNo));
+  const tok = await loadDcToken();
+  _dcLastStatus = 'notoken';
+  if(tok) try{
+    const r = await f('https://api.discogs.com/database/search?type=release&per_page=100&catno=' + encodeURIComponent(catNo),
+                      { headers: { Authorization: 'Discogs token=' + tok } });
+    _dcLastStatus = (r && r.status === 401) ? 'invalid' : (r && r.ok) ? 'ok' : 'error';
     if(r && r.ok){
       const d = await r.json();
       const rows = (d.results || []).filter(x => normCat(x.catno) === want).filter(x=>{
@@ -3872,9 +3892,9 @@ async function lookupCatNo(catNo, fetchImpl, artist, album, filters){
         return titleMatches(i >= 0 ? t.slice(0, i) : t, i >= 0 ? t.slice(i + 3) : '', artist, album);
       }).map(x => ({ year: x.year ? String(x.year) : '', country: x.country || '', ids: x.barcode || [] }));
       const res = decide(rows, 'discogs');
-      if(res) return res;
+      if(res) return Object.assign(res, { dc: true });
     }
-  }catch(e){}
+  }catch(e){ _dcLastStatus = 'error'; }
   try{
     const r = await f('https://musicbrainz.org/ws/2/release?fmt=json&limit=25&query=catno:' + encodeURIComponent('"' + catNo + '"'));
     if(r && r.ok){
@@ -3884,11 +3904,33 @@ async function lookupCatNo(catNo, fetchImpl, artist, album, filters){
         .filter(x => titleMatches(((x['artist-credit'] || [])[0] || {}).name, x.title, artist, album))
         .map(x => ({ year: String(x.date || '').slice(0, 4), country: MB_COUNTRY[x.country] || x.country || '' }));
       const res = decide(rows, 'musicbrainz');
-      if(res) return res;
+      if(res) return Object.assign(res, { dc: _dcLastStatus === 'ok' });
     }
   }catch(e){}
   return null;
 }
+// Discogs 2026/12 起查詢一律要金鑰（沒帶回 401）。金鑰只存在這台裝置（不進同步檔、不發布）。
+async function loadDcToken(){ const a = await loadKey('discogsToken'); return (Array.isArray(a) && a[0]) ? String(a[0]) : ''; }
+async function saveDcToken(v){ await saveKey('discogsToken', [v || '']); _dcNoticeShown = {}; }
+let _dcLastStatus = '';        // 上一次查詢時 Discogs 的狀況：ok／notoken／invalid／error
+let _dcNoticeShown = {};       // 同一種狀況這次開啟只提醒一次；換了金鑰重新算
+async function discogsNotice(){
+  const s = _dcLastStatus;
+  if((s !== 'notoken' && s !== 'invalid') || _dcNoticeShown[s]) return;
+  _dcNoticeShown[s] = true;
+  await uiAlert(s === 'invalid'
+    ? 'Discogs 金鑰無效（Discogs 拒絕了這把金鑰）。請到上方設定區的「Discogs 金鑰」按「更換」重新貼上。\n\n這次先只用 MusicBrainz 查。'
+    : '沒有設定 Discogs 金鑰，這次只用 MusicBrainz 查：日版資料較少、無法比對 IFPI。\n\n到上方設定區貼上 Discogs 金鑰就會恢復。');
+}
+// 這片要不要（重新）查：沒查過；或之前「查不到」但那次 Discogs 根本沒查成（沒金鑰／金鑰錯）。
+// 自己選過「都不是」的不再問。
+function needsLookup(it){
+  if(!it.catNo) return false;
+  if(!it.lookup) return true;
+  return it.lookup.status === 'none' && !it.lookup.chosen && !it.lookup.dc;
+}
+function noneResult(){ return { status: 'none', dc: _dcLastStatus === 'ok' }; }
+
 // 照使用者既有的寫法：「1991日版(WPCP-4558)，含英、日文歌詞解說」
 // 歌詞那段是推測（資料庫沒記錄側標內容）：只在「日版＋藝人名是英文字母」時加。
 // 日本歌手的日版不加——那樣寫就錯了。
@@ -3937,8 +3979,10 @@ async function lookupEditionForSlot(i){
   let info;
   try{ info = await lookupCatNo(v.catNo, null, s.artist, s.album, { ifpi: v.ifpi, country: v.country }); }
   finally{ btn.disabled = false; btn.textContent = '🔍 查版本'; }
+  await discogsNotice();
   if(!info){
-    await uiAlert('查不到 ' + v.catNo + '（Discogs 和 MusicBrainz 都沒有，或藝人／專輯對不上）。備註沒有更動。');
+    const where = _dcLastStatus === 'ok' ? 'Discogs 和 MusicBrainz 都沒有' : 'MusicBrainz 沒有，這次沒查到 Discogs';
+    await uiAlert('查不到 ' + v.catNo + '（' + where + '，或藝人／專輯對不上）。備註沒有更動。');
     return;
   }
   if(info.status === 'ambiguous'){
@@ -4386,15 +4430,16 @@ async function pullBatchIntoComposer(){
   // 用編號查版本，只查沒查過的（結果記在那片上，下次帶入不必再查）
   const btn = document.getElementById('pullBatchBtn');
   const label = btn.textContent;
-  const todo = take.filter(it => it.catNo && !it.lookup);
+  const todo = take.filter(needsLookup);
   try{
     for(let k = 0; k < todo.length; k++){
       btn.disabled = true; btn.textContent = '查詢版本中… ' + (k + 1) + '/' + todo.length;
       const info = await lookupCatNo(todo[k].catNo, null, todo[k].artist, todo[k].album);
-      todo[k].lookup = info || { status: 'none' };
+      todo[k].lookup = info || noneResult();
       if(k < todo.length - 1) await new Promise(r => setTimeout(r, LOOKUP_GAP_MS));
     }
   } finally { btn.disabled = false; btn.textContent = label; }
+  if(todo.length) await discogsNotice();
   for(const it of take) await pickEditionFor(it);
   await saveBatches();
 
@@ -4515,11 +4560,12 @@ function uiDiscPicker(title){
 }
 // 查版本（查過的不再查）＋多版本讓人選，結果記在那片上
 async function resolveDiscEdition(it, btn){
-  if(it.catNo && !it.lookup){
+  if(needsLookup(it)){
     const label = btn.textContent;
     btn.disabled = true; btn.textContent = '查詢版本中…';
-    try{ it.lookup = (await lookupCatNo(it.catNo, null, it.artist, it.album)) || { status: 'none' }; }
+    try{ it.lookup = (await lookupCatNo(it.catNo, null, it.artist, it.album)) || noneResult(); }
     finally{ btn.disabled = false; btn.textContent = label; }
+    await discogsNotice();
   }
   await pickEditionFor(it);
   await saveBatches();
@@ -5733,40 +5779,47 @@ async function fetchEvents(url, key, sheet, action){
     catch(e2){ return { error:'讀取失敗（瀏覽器安全限制擋下，且 JSONP 後備也失敗）：'+(e2&&e2.message||e2)+'。請確認 Apps Script 已重新部署且存取權為「任何人」。' }; }
   }
 }
+// 金鑰欄位（GitHub、Discogs 共用）：平常只顯示遮罩，按「更換」才出現輸入框
+async function wireTokenRow(p, load, save, clearMsg){
+  const row = document.getElementById(p + 'Row'), inp = document.getElementById(p + 'TokenInput');
+  if(!row || !inp) return;
+  row.style.display = 'block';
+  const setRow = document.getElementById(p + 'SetRow'), editRow = document.getElementById(p + 'EditRow');
+  const masked = document.getElementById(p + 'Masked');
+  const show = (tok)=>{
+    if(tok){
+      masked.textContent = maskToken(tok);
+      setRow.style.display = 'flex'; editRow.style.display = 'none';
+    } else {
+      inp.value = '';
+      setRow.style.display = 'none'; editRow.style.display = 'flex';
+    }
+  };
+  show(await load());
+  document.getElementById(p + 'ChangeBtn').addEventListener('click', ()=>{
+    inp.value = ''; setRow.style.display = 'none'; editRow.style.display = 'flex'; inp.focus();
+  });
+  document.getElementById(p + 'ClearBtn').addEventListener('click', async ()=>{
+    if(!(await uiConfirm(clearMsg))) return;
+    await save(''); show('');
+  });
+  document.getElementById(p + 'SaveBtn').addEventListener('click', async ()=>{
+    const v = inp.value.trim();
+    if(!v){ await uiAlert('請先貼上金鑰'); return; }
+    await save(v); show(v);
+  });
+  document.getElementById(p + 'CancelBtn').addEventListener('click', async ()=>{
+    show(await load());     // 取消＝不動原本那支
+  });
+}
+// Discogs 金鑰：Mac 與手機都要（查版本用）
+async function setupDiscogsUI(){
+  await wireTokenRow('dc', loadDcToken, saveDcToken, '確定要清除 Discogs 金鑰嗎？清除後查版本只會用 MusicBrainz（日版較少、無法比對 IFPI）。');
+}
 // 手機/瀏覽器：顯示 GitHub Token 欄位與發布按鈕（Mac 走原生 git，不需 token）
 async function setupMobilePublishUI(){
   if(hasNative) return;
-  const row = document.getElementById('ghRow'), inp = document.getElementById('ghTokenInput');
-  if(row && inp){
-    row.style.display = 'block';
-    const setRow = document.getElementById('ghSetRow'), editRow = document.getElementById('ghEditRow');
-    const masked = document.getElementById('ghMasked');
-    const show = (tok)=>{
-      if(tok){
-        masked.textContent = maskToken(tok);
-        setRow.style.display = 'flex'; editRow.style.display = 'none';
-      } else {
-        inp.value = '';
-        setRow.style.display = 'none'; editRow.style.display = 'flex';
-      }
-    };
-    show(await loadGhToken());
-    document.getElementById('ghChangeBtn').addEventListener('click', ()=>{
-      inp.value = ''; setRow.style.display = 'none'; editRow.style.display = 'flex'; inp.focus();
-    });
-    document.getElementById('ghClearBtn').addEventListener('click', async ()=>{
-      if(!(await uiConfirm('確定要清除這支金鑰嗎？清除後手機就不能按「發布商品頁」了。'))) return;
-      await saveGhToken(''); show('');
-    });
-    document.getElementById('ghSaveBtn').addEventListener('click', async ()=>{
-      const v = inp.value.trim();
-      if(!v){ alert('請先貼上金鑰'); return; }
-      await saveGhToken(v); show(v);
-    });
-    document.getElementById('ghCancelBtn').addEventListener('click', async ()=>{
-      show(await loadGhToken());     // 取消＝不動原本那支
-    });
-  }
+  await wireTokenRow('gh', loadGhToken, saveGhToken, '確定要清除這支金鑰嗎？清除後手機就不能按「發布商品頁」了。');
   const btn = document.getElementById('publishShopBtn');
   if(btn) btn.style.display = 'inline-block';
 }
@@ -6015,6 +6068,7 @@ function renderTodoBanner(){
 async function init(){
   await showNativeStorageInfo();
   await setupMobilePublishUI();
+  await setupDiscogsUI();
   await setupAnalyticsUI();
   listings = await loadKey('listings');
   orders = await loadKey('orders');
