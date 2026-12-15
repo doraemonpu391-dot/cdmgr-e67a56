@@ -344,36 +344,59 @@
       </div>
     </div>
     <div id="ghRow" style="display:none;margin-top:12px;">
-      <label class="field" style="display:block;font-size:12px;color:var(--gold);margin-bottom:4px;">手機發布用 GitHub Token（fine-grained，只給 <b>cd-shop-manager</b> 這個 repo 的 Contents 讀寫權限）。設定後手機也能按「發布商品頁」。</label>
-      <div id="ghSetRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
-        <code id="ghMasked" style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;word-break:break-all;"></code>
-        <button class="ghost" type="button" id="ghChangeBtn">更換</button>
-        <button class="ghost" type="button" id="ghClearBtn">清除</button>
+      <!-- 平常收成一行：沒設定時只看得到「未設定」＋「設定」，輸入框按了才出現——
+           手機一打開就看到空的輸入框，瀏覽器會以為要輸入密碼。 -->
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+        <span style="color:var(--gold);">手機發布用 GitHub Token</span>
+        <span id="ghUnsetRow" style="display:none;align-items:center;gap:8px;">
+          <span class="muted-small">未設定</span>
+          <button class="ghost" type="button" id="ghSetBtn">設定</button>
+        </span>
+        <span id="ghSetRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+          <code id="ghMasked" style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;word-break:break-all;"></code>
+          <button class="ghost" type="button" id="ghChangeBtn">更換</button>
+          <button class="ghost" type="button" id="ghClearBtn">清除</button>
+        </span>
       </div>
-      <div id="ghEditRow" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
-        <!-- 刻意不用 type="password"：手機瀏覽器會把它當登入密碼欄，每次開啟都跳自動填入／
-             儲存密碼，一不小心就把金鑰蓋掉。用一般文字欄＋關掉所有自動行為，平常唯讀顯示遮罩。 -->
-        <input type="text" id="ghTokenInput" placeholder="貼上 github_pat_..." name="arp-publish-key"
-               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-               style="flex:1;min-width:200px;background:#14151c;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
-        <button class="secondary" type="button" id="ghSaveBtn">儲存</button>
-        <button class="ghost" type="button" id="ghCancelBtn">取消</button>
+      <div id="ghEditRow" style="display:none;flex-direction:column;gap:6px;margin-top:6px;">
+        <div class="muted-small">fine-grained 的金鑰，只給 <b>cd-shop-manager</b> 這個 repo 的 Contents 讀寫權限。設定後手機也能按「發布商品頁」。</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <!-- 刻意不用 type="password"：手機瀏覽器會把它當登入密碼欄，每次開啟都跳自動填入／
+               儲存密碼，一不小心就把金鑰蓋掉。用一般文字欄＋關掉所有自動行為。 -->
+          <input type="text" id="ghTokenInput" placeholder="貼上 github_pat_..." name="arp-publish-key"
+                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 style="flex:1;min-width:200px;background:#14151c;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
+          <button class="secondary" type="button" id="ghSaveBtn">儲存</button>
+          <button class="ghost" type="button" id="ghCancelBtn">取消</button>
+        </div>
       </div>
     </div>
     <div id="dcRow" style="display:none;margin-top:12px;">
-      <label class="field" style="display:block;font-size:12px;color:var(--gold);margin-bottom:4px;">Discogs 金鑰（用編號查專輯版本：年份、發行國、IFPI）。取得方式：登入 Discogs → 右上頭像 → Settings → Developers → Generate new token。只存在這台裝置，不會同步、也不會發布。</label>
-      <div id="dcSetRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
-        <code id="dcMasked" style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;word-break:break-all;"></code>
-        <button class="ghost" type="button" id="dcChangeBtn">更換</button>
-        <button class="ghost" type="button" id="dcClearBtn">清除</button>
+      <!-- 平常收成一行：沒設定時只看得到「未設定」＋「設定」，輸入框按了才出現——
+           手機一打開就看到空的輸入框，瀏覽器會以為要輸入密碼。 -->
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+        <span style="color:var(--gold);">Discogs 金鑰</span>
+        <span id="dcUnsetRow" style="display:none;align-items:center;gap:8px;">
+          <span class="muted-small">未設定</span>
+          <button class="ghost" type="button" id="dcSetBtn">設定</button>
+        </span>
+        <span id="dcSetRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+          <code id="dcMasked" style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12.5px;word-break:break-all;"></code>
+          <button class="ghost" type="button" id="dcChangeBtn">更換</button>
+          <button class="ghost" type="button" id="dcClearBtn">清除</button>
+        </span>
       </div>
-      <div id="dcEditRow" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
-        <!-- 同 GitHub 金鑰：不用 type="password"，避免手機瀏覽器當成登入密碼欄 -->
-        <input type="text" id="dcTokenInput" placeholder="貼上 Discogs 金鑰" name="arp-discogs-key"
-               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-               style="flex:1;min-width:200px;background:#14151c;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
-        <button class="secondary" type="button" id="dcSaveBtn">儲存</button>
-        <button class="ghost" type="button" id="dcCancelBtn">取消</button>
+      <div id="dcEditRow" style="display:none;flex-direction:column;gap:6px;margin-top:6px;">
+        <div class="muted-small">用編號查專輯版本（年份、發行國、IFPI）用的。取得方式：登入 Discogs → 右上頭像 → Settings → Developers → Generate new token。只存在這台裝置，不會同步、也不會發布。</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <!-- 刻意不用 type="password"：手機瀏覽器會把它當登入密碼欄，每次開啟都跳自動填入／
+               儲存密碼，一不小心就把金鑰蓋掉。用一般文字欄＋關掉所有自動行為。 -->
+          <input type="text" id="dcTokenInput" placeholder="貼上 Discogs 金鑰" name="arp-discogs-key"
+                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 style="flex:1;min-width:200px;background:#14151c;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
+          <button class="secondary" type="button" id="dcSaveBtn">儲存</button>
+          <button class="ghost" type="button" id="dcCancelBtn">取消</button>
+        </div>
       </div>
     </div>
     <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -2840,27 +2863,34 @@ function uiPickOrder(message, list){
 }
 
 // 從一筆訂單的明細挑一件（移除商品用）。回傳 index 字串，取消回 null。
-function uiPickItem(message, items){
+// 訂單裡勾選要取消的商品（可多選）。回傳勾選的索引陣列（數字）；取消回 null
+function uiPickItems(message, items){
   return new Promise(resolve=>{
     const overlay = document.getElementById('modalOverlay');
     const box = overlay.querySelector('.modal-box');
     const actions = document.getElementById('modalActions');
     document.getElementById('modalMsg').textContent = message;
     actions.innerHTML = '';
-    const sel = document.createElement('select');
-    sel.className = 'status-select';
-    sel.style.cssText = 'width:100%;margin-bottom:18px;';
-    items.forEach((it, i)=>{
-      sel.appendChild(optionEl(String(i), (it.name || '(未命名)') + '　' + fmtMoney(it.price || 0)));
+    const list = document.createElement('div'); list.id = 'pickItemsList';
+    list.style.cssText = 'max-height:48vh;overflow-y:auto;margin-bottom:18px;text-align:left;display:flex;flex-direction:column;gap:6px;';
+    const boxes = items.map((it)=>{
+      const lab = document.createElement('label'); lab.className = 'check-row';
+      lab.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;';
+      const cb = document.createElement('input'); cb.type = 'checkbox';
+      const t = document.createElement('span'); t.textContent = (it.name || '(未命名)') + '　' + fmtMoney(it.price || 0);
+      lab.appendChild(cb); lab.appendChild(t); list.appendChild(lab);
+      return cb;
     });
-    box.insertBefore(sel, actions);
+    box.insertBefore(list, actions);
     const cancelBtn = document.createElement('button');
     cancelBtn.className = 'ghost'; cancelBtn.textContent = '取消';
     const okBtn = document.createElement('button');
     okBtn.className = 'primary'; okBtn.style.cssText = 'font-size:14px;padding:9px 20px;'; okBtn.textContent = '下一步';
-    const close = (val)=>{ overlay.classList.remove('show'); sel.remove(); resolve(val); };
+    const sync = ()=>{ okBtn.disabled = !boxes.some(b => b.checked); okBtn.style.opacity = okBtn.disabled ? '0.45' : '1'; };
+    boxes.forEach(b => b.addEventListener('change', sync)); sync();
+    const close = (val)=>{ overlay.classList.remove('show'); list.remove(); resolve(val); };
     cancelBtn.addEventListener('click', ()=>close(null));
-    okBtn.addEventListener('click', ()=>close(sel.value));
+    okBtn.addEventListener('click', ()=>close(boxes.map((b, i) => b.checked ? i : -1).filter(i => i >= 0)));
     actions.appendChild(cancelBtn); actions.appendChild(okBtn);
     overlay.classList.add('show');
   });
@@ -2889,31 +2919,37 @@ async function removeItemFromOrder(order){
     await uiAlert('這筆訂單沒有商品明細（今年 7 月以前的舊訂單），無法逐件移除。\n請直接編輯「訂單內容」文字，並手動把商品狀態改回「在售」。');
     return;
   }
-  const idx = await uiPickItem(`要從「${order.buyer || '未填買家'}」的訂單移除哪一件？`, items);
-  if(idx === null) return;
-  const i = parseInt(idx, 10);
-  const item = items[i];
-  if(!item) return;
+  const who = order.buyer || '未填買家';
+  const picked = await uiPickItems(`要從「${who}」的訂單取消哪幾件？（可以多選，取消的商品會退回「在售」）`, items);
+  if(!picked) return;
+  const gone = picked.map(k => items[k]).filter(Boolean);
+  if(!gone.length) return;
 
-  const price = parseFloat(item.price) || 0;
-  const cost = parseFloat(item.cost) || 0;
+  const price = gone.reduce((t, it)=> t + (parseFloat(it.price) || 0), 0);
+  const cost = gone.reduce((t, it)=> t + (parseFloat(it.cost) || 0), 0);
   const curAmount = parseFloat(order.amount) || 0;
   const curCost = parseFloat(order.totalCost);
-  const rest = items.slice(0, i).concat(items.slice(i + 1));
+  const rest = items.filter((it, k) => picked.indexOf(k) === -1);
   const restPromo = orderPromoFor(rest, order.shipping);
   const lostDiscount = Math.max(0,
     orderPromoFor(items, order.shipping).discount - restPromo.discount);
   const newAmount = Math.max(0, curAmount - price + lostDiscount);
 
-  const listing = listings.find(l => l.id === item.id);
-  let msg = `從「${order.buyer || '未填買家'}」的訂單移除：\n・${item.name || '(未命名)'}　${fmtMoney(price)}\n`
-    + `\n金額　${fmtMoney(curAmount)} → ${fmtMoney(newAmount)}`;
+  // 只把「已售出」的退回在售；你手動改過狀態的不動
+  const found = gone.map(it => listings.find(l => l.id === it.id));
+  const back = found.filter(l => l && l.status === '已售出');
+  const manual = found.filter(l => l && l.status !== '已售出');
+  const missing = found.filter(l => !l).length;
+  let msg = `從「${who}」的訂單取消：\n` + gone.map(it => `・${it.name || '(未命名)'}　${fmtMoney(it.price || 0)}`).join('\n')
+    + `\n\n金額　${fmtMoney(curAmount)} → ${fmtMoney(newAmount)}`;
   if(lostDiscount > 0) msg += `\n優惠　件數變少、跨回門檻以下，加回 ${fmtMoney(lostDiscount)}`;
   if(isFinite(curCost)) msg += `\n成本　${fmtMoney(curCost)} → ${fmtMoney(Math.max(0, curCost - cost))}`;
-  msg += listing
-    ? (listing.status === '已售出' ? '\n商品　退回「在售」，重新出現在上架清單' : `\n商品　目前是「${listing.status}」，是你手動改過的，不會動它`)
-    : '\n商品　已不在上架清單（可能被刪除了），只會從訂單移除';
-  if(rest.length === 0) msg += '\n\n⚠ 這是這筆訂單的最後一件，移除後訂單會變成空的（可以直接刪掉那筆訂單）。';
+  if(back.length) msg += `\n商品　${back.length} 件退回「在售」，重新出現在上架清單`;
+  manual.forEach(l => { msg += `\n商品　${formatName(l.artist, l.album)} 目前是「${l.status}」，是你手動改過的，不會動它`; });
+  if(missing) msg += `\n商品　${missing} 件已不在上架清單（可能被刪除了），只會從訂單移除`;
+  if(rest.length === 0) msg += gone.length === 1
+    ? '\n\n⚠ 這是這筆訂單的最後一件，取消後訂單會變成空的。'
+    : '\n\n⚠ 這是這筆訂單的全部商品，取消後訂單會變成空的。';
   if(!(await uiConfirm(msg))) return;
 
   order.items = rest;
@@ -2921,10 +2957,14 @@ async function removeItemFromOrder(order){
   order.amount = String(newAmount);
   order.shipDiscount = restPromo.freeShip ? shipFeeOf(order.shipping) : 0;
   if(isFinite(curCost)) order.totalCost = Math.max(0, curCost - cost);
-  if(listing && listing.status === '已售出'){ setListingStatus(listing, '在售'); listing.archived = false; }
+  back.forEach(l => { setListingStatus(l, '在售'); l.archived = false; });
+  // 商品全部取消了：問要不要連空訂單一起刪（不自動刪）
+  if(rest.length === 0 && await uiConfirm(`「${who}」這筆訂單已經沒有商品了，要把這筆空訂單也刪掉嗎？`)){
+    orders = orders.filter(o => o.id !== order.id);
+  }
 
   await saveKey('orders', orders);
-  if(listing) await saveKey('listings', listings);
+  if(back.length) await saveKey('listings', listings);
   renderOrders(); renderListings(); updateOrderStats();
 }
 
@@ -3169,6 +3209,8 @@ function openPickModal(order){
     d.appendChild(k); d.appendChild(v); info.appendChild(d);
   };
   line('訂單編號', order.orderNo);
+  // 備注：有填才顯示（用戶要放在最上面；注意這個視窗會截圖給客人）
+  if(String(order.notes || '').trim()) line('備注', String(order.notes).trim(), true);
   if(needsRecipient(order.shipping)){
     line(order.shipping + ' 收件人', order.recipient, true);
     line('收件人電話', order.recipientPhone, true);
@@ -4669,8 +4711,8 @@ function renderOrders(){
     contentWrap.appendChild(pickBtn);
     const rmBtn = document.createElement('button');
     rmBtn.className = 'small-icon'; rmBtn.type = 'button';
-    rmBtn.textContent = '➖'; rmBtn.title = '移除訂單內的某一件商品（退回「在售」）';
-    rmBtn.setAttribute('aria-label', '移除訂單內商品');
+    rmBtn.textContent = '➖'; rmBtn.title = '取消訂單內的商品（可多選，退回「在售」）';
+    rmBtn.setAttribute('aria-label', '取消訂單內商品');
     rmBtn.style.flexShrink = '0';
     rmBtn.addEventListener('click', ()=> removeItemFromOrder(order));
     contentWrap.appendChild(rmBtn);
@@ -5785,20 +5827,21 @@ async function wireTokenRow(p, load, save, clearMsg){
   if(!row || !inp) return;
   row.style.display = 'block';
   const setRow = document.getElementById(p + 'SetRow'), editRow = document.getElementById(p + 'EditRow');
-  const masked = document.getElementById(p + 'Masked');
+  const unsetRow = document.getElementById(p + 'UnsetRow'), masked = document.getElementById(p + 'Masked');
+  // 只有三種樣子：已設定（遮罩）／未設定（一行字＋按鈕）／編輯中（輸入框）。平常絕不顯示輸入框
   const show = (tok)=>{
-    if(tok){
-      masked.textContent = maskToken(tok);
-      setRow.style.display = 'flex'; editRow.style.display = 'none';
-    } else {
-      inp.value = '';
-      setRow.style.display = 'none'; editRow.style.display = 'flex';
-    }
+    inp.value = ''; editRow.style.display = 'none';
+    masked.textContent = tok ? maskToken(tok) : '';
+    setRow.style.display = tok ? 'flex' : 'none';
+    unsetRow.style.display = tok ? 'none' : 'inline-flex';
+  };
+  const edit = ()=>{
+    inp.value = ''; setRow.style.display = 'none'; unsetRow.style.display = 'none';
+    editRow.style.display = 'flex'; inp.focus();
   };
   show(await load());
-  document.getElementById(p + 'ChangeBtn').addEventListener('click', ()=>{
-    inp.value = ''; setRow.style.display = 'none'; editRow.style.display = 'flex'; inp.focus();
-  });
+  document.getElementById(p + 'SetBtn').addEventListener('click', edit);
+  document.getElementById(p + 'ChangeBtn').addEventListener('click', edit);
   document.getElementById(p + 'ClearBtn').addEventListener('click', async ()=>{
     if(!(await uiConfirm(clearMsg))) return;
     await save(''); show('');
